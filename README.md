@@ -59,6 +59,10 @@ Si se prefiere definir un *blade* explicitamente por el usuario, utiliza el mét
 >Si el *shoulder* contiene guiones (`-`) estos serán ignorados. Ej. `x3-k` se convertirá a `x3k`.
 >Por convención de ARK, todo se generará en minúsculas.
 
+## Pruebas
+
+Instala las dependencias de desarrollo con `composer install` y ejecuta las pruebas con `composer test`.
+
 ## Acerca de la mascara para generar los sufijos
 
 Al momento de generar un sufijo, el método `ArkGenerator::generate` necesita un *string* que sirve como una mascara que permite definir como se formara el sufijo del ARK; a continuación el significado de cada caracter o _flag_ que puede formar una mascara:

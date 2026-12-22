@@ -17,12 +17,12 @@ class ArkGenerator {
     /**
      * Setup the generator
      * 
-     * @param string The NAAN
-     * @param string Identifier scheme [ARK, DOI, URN, HDL (Handle)]
+     * @param string $naan The NAAN
+     * @param string $scheme Identifier scheme [ARK, DOI, URN, HDL (Handle)]
      */
-    public function __construct(string $naan, string $scheme = Constants::ARK_SCHEME) {
+    public function __construct(string $naan, string $scheme = Scheme::ARK_SCHEME) {
         $this->naan = trim($naan);
-        $this->scheme = pipe('trim', 'strtolower')($scheme);
+        $this->scheme = strtolower(trim($scheme));
     }
 
     /**
@@ -32,7 +32,7 @@ class ArkGenerator {
      * @return ArkGenerator
      */
     public function setBlade(string $blade): ArkGenerator {
-        $this->blade = pipe('clean_hyphens', 'trim')($blade);
+        $this->blade = trim($this->cleanHyphens($blade));
         return $this;
     }
 
@@ -53,8 +53,8 @@ class ArkGenerator {
      * @param string $mask A string mask to define how to generate the _blade_
      * @return array
      */
-    function generate(string $shoulder, string $mask): array {
-        $shoulder = pipe('clean_hyphens', 'trim', 'strtolower')($shoulder);
+    public function generate(string $shoulder, string $mask): array {
+        $shoulder = strtolower(trim($this->cleanHyphens($shoulder)));
         $blade = $this->blade ?? $this->generateBlade($mask);
 
         $bow = $this->scheme . ':' . $this->naan;
@@ -73,7 +73,7 @@ class ArkGenerator {
             'created_at' => time()
         ];
     }
-
+    
     /**
      * Generate and return the _blade_, based on the given mask
      * 
@@ -81,24 +81,26 @@ class ArkGenerator {
      * @return string
      */
     public function generateBlade(string $mask): string {
-        if(0 === pipe('trim', 'strlen')($mask)) {return '';}
+        $mask = trim($mask);
+        $maskLength = strlen($mask);
+        if ($maskLength === 0) {return '';}
 
         // Charsets availables
-        $digits = Constants::DIGITS;
-        $lcase_consonantic = Constants::LCASE_CONSONANTIC;
-        $betanumeric = Constants::BETA_NUMERIC;
-        $special_chars = Constants::SPECIAL_CHARS;
+        $digits = Charset::DIGITS;
+        $lcase_consonantic = Charset::LCASE_CONSONANTIC;
+        $betanumeric = Charset::BETA_NUMERIC;
+        $special_chars = Charset::SPECIAL_CHARS;
         
         $d_count = strlen($digits);
         $lc_count = strlen($lcase_consonantic);
         $b_count = strlen($betanumeric);
         $s_count = strlen($special_chars);
         
-        $mask = pipe('trim', 'str_split')($mask);
         $blade = '';
 
         // Recorre cada carácter de la máscara
-        foreach ($mask as $mask_char) {
+        for ($i = 0; $i < $maskLength; $i++) {
+            $mask_char = $mask[$i];
             switch ($mask_char) {
                 case 'd':
                     // 'd': Generate a digit (0-9)
@@ -124,5 +126,15 @@ class ArkGenerator {
         }
 
         return $blade;
+    }
+
+    /**
+     * Remove all hyphens from a string
+     * 
+     * @param string $subject The string to clean
+     * @return string
+     */
+    private function cleanHyphens(string $subject): string {
+        return str_replace('-', '', $subject);
     }
 }
