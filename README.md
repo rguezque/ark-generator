@@ -6,7 +6,7 @@ Un sencillo generador de identificadores ARK (Archival Resource Key). También p
 
 Para empezar crea una instancia de la clase `ArkGenerator`, la cual recibe dos argumentos:
 
-- El número NAAN (Name Assigning Authority Number). Un identificador único asignado por [ARK Alliance](https://arks.org/).
+- El número NAAN (Name Assigning Authority Number). Un identificador único asignado por [ARK Alliance](https://arks.org/). Debe ser un identificador numérico de cinco digitos.
 - El esquema del identificador. En este caso por default es `ark`; sin embargo tambien puede especificarse como `doi`, `urn` o `hdl` (*Handle*)
 
 Después ejecuta el método `ArkGenerator::generate`, el cual recibe hasta tres argumentos:

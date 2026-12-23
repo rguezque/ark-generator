@@ -29,10 +29,15 @@ class ArkGenerator
      *
      * @param string $naan The NAAN (Name Assigning Authority Number, assigned to the organization)
      * @param string $scheme Identifier scheme (`ark`, `doi`, `urn` or `hdl`)
+     * @throws \InvalidArgumentException if the NAAN is not a valid 5-digit number
      */
     public function __construct(string $naan, string $scheme = Scheme::ARK_SCHEME)
     {
-        $this->naan = $this->trimWhitespace($naan);
+        $naan = $this->trimWhitespace($naan);
+        if (!$this->isValidNaan($naan)) {
+            throw new \InvalidArgumentException('Invalid NAAN: must be a 5-digit number');
+        }
+        $this->naan = $naan;
         $this->scheme = strtolower($this->trimWhitespace($scheme));
     }
 
@@ -281,5 +286,16 @@ class ArkGenerator
         }
 
         return preg_match('/^[\x00-\x7F]*$/', $subject) === 1 && ctype_print($subject);
+    }
+
+    /**
+     * Validate if a string is a valid NAAN (5-digit number)
+     *
+     * @param string $naan The NAAN to validate
+     * @return bool
+     */
+    function isValidNaan(string $naan): bool
+    {
+        return preg_match('/^\d{5}\z/', $naan) === 1;
     }
 }
